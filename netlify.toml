@@ -7,6 +7,20 @@
 [build.environment]
   NODE_VERSION = "20"
 
+# Send the alias domain (homedocspecialists.com, with an "s") to the primary
+# domain, keeping the path. Must come before the SPA catch-all below.
+[[redirects]]
+  from   = "https://homedocspecialists.com/*"
+  to     = "https://homedocspecialist.com/:splat"
+  status = 301
+  force  = true
+
+[[redirects]]
+  from   = "https://www.homedocspecialists.com/*"
+  to     = "https://homedocspecialist.com/:splat"
+  status = 301
+  force  = true
+
 # Single-page app: let React Router handle every route.
 [[redirects]]
   from   = "/*"
