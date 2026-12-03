@@ -11,6 +11,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { get4rmLocal, save2Local } from "store/localStore";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { validatePersonalDetails } from "utils/validateRequest";
 
 const Personal = () => {
   useEffect(() => {
@@ -291,6 +292,11 @@ const Personal = () => {
                     toast.error(
                       "Please complete all fields before selecting a plan."
                     );
+                    return;
+                  }
+                  const problem = validatePersonalDetails(formData);
+                  if (problem) {
+                    toast.error(problem);
                     return;
                   }
                   setShowPlan(true);

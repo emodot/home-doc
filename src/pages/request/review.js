@@ -17,6 +17,7 @@ import SuccessComponent from "components/SuccessComponent";
 import { saveCareRequest } from "services/apiService";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { validateRequest } from "utils/validateRequest";
 
 // Paystack inline script loader
 const loadPaystackScript = () => {
@@ -69,6 +70,16 @@ const Review = () => {
 
   const handlePaystackPayment = async () => {
     setPayError(null);
+
+    // Re-check the saved details: Paystack refuses to open with an invalid
+    // email, and the API rejects bad data after the customer has paid.
+    const problem = validateRequest(fromStore);
+    if (problem) {
+      setPayError(`${problem} Use the Back button to edit your details.`);
+      toast.error(problem);
+      return;
+    }
+
     setLoading(true);
     const loaded = await loadPaystackScript();
     if (!loaded) {
@@ -113,7 +124,7 @@ const Review = () => {
     // Add optional fields only if they have values
     if (firstName) paystackConfig.firstname = firstName;
     if (lastName) paystackConfig.lastname = lastName;
-    if (phoneNumber) paystackConfig.phone = phoneNumber;
+    if (phoneNumber) paystackConfig.phone = phoneNumber.replace(/[\s-]/g, "");
 
     // Add metadata only if plan exists
     if (selectedPlan?.name) {

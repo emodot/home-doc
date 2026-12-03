@@ -13,6 +13,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { get4rmLocal, save2Local } from "store/localStore";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { validateBeneficiary } from "utils/validateRequest";
 
 const ElderlyOne = () => {
   useEffect(() => {
@@ -296,6 +297,11 @@ const ElderlyOne = () => {
                   setShowForm(true);
                   return;
                 }
+                const benProblem = validateBeneficiary(benObject);
+                if (benProblem) {
+                  toast.error(benProblem);
+                  return;
+                }
                 setFormData({
                   ...formData,
                   beneficiaryInfo: [...formData.beneficiaryInfo, benObject],
@@ -351,7 +357,12 @@ const ElderlyOne = () => {
                         (val) => val && val.trim() !== ""
                       )
                     ) {
-                      // If benObject is not empty, add it as a beneficiary
+                      // If benObject is not empty, validate then add it as a beneficiary
+                      const benProblem = validateBeneficiary(benObject);
+                      if (benProblem) {
+                        toast.error(benProblem);
+                        return;
+                      }
                       setFormData({
                         ...formData,
                         beneficiaryInfo: [

@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import Button from "components/Inputs/Button";
 import { useNavigate } from "react-router-dom";
 import Input from "components/Inputs/Input";
+import { toast } from "react-toastify";
+import { validatePersonalInfo } from "utils/validateRequest";
 
 const PersonalInformation = ({
   formData,
@@ -96,7 +98,14 @@ const PersonalInformation = ({
               disabled={isFormIncomplete}
               textClassName="sm:text-14 !text-12"
               className="!w-[135px] xs:w-auto sm:mb-6 mb-2"
-              onClick={() => nextStep("2")}
+              onClick={() => {
+                const problem = validatePersonalInfo(formData?.personalInfo);
+                if (problem) {
+                  toast.error(problem);
+                  return;
+                }
+                nextStep("2");
+              }}
             />
           </div>
         </div>
