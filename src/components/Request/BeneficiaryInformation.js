@@ -48,29 +48,6 @@ const BeneficiaryInformation = ({
     },
   ];
 
-  const relationshipOption = [
-    {
-      name: "Brother",
-      value: "Brother",
-    },
-    {
-      name: "Sister",
-      value: "Sister",
-    },
-    {
-      name: "Uncle",
-      value: "Uncle",
-    },
-    {
-      name: "Aunt",
-      value: "Aunt",
-    },
-    {
-      name: "Friend",
-      value: "Friend",
-    },
-  ];  
-
   return (
     <>
       <div className="mt-4">
@@ -167,22 +144,13 @@ const BeneficiaryInformation = ({
             <p className="text-black text-[14px] font-publica_sans_l">
               Relationship to the Beneficiary
             </p>
-            <Dropdown
-              type="select"
+            <Input
+              placeholder="e.g. Son, Daughter, Niece, Friend"
+              type="text"
               id={`relationship`}
               name={`relationship`}
-              loading={false}
-              selected={formData?.relationship}
-              options={relationshipOption}
-              onSelect={(e) => {
-                handleChange({
-                  target: {
-                    name: `relationship`,
-                    value: e.value,
-                  },
-                });
-              }}
-              placeholder="Select Relationship"
+              value={formData?.relationship}
+              onChange={handleChange}
             />
           </div>
           <div className="col-span-2">

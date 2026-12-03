@@ -2,7 +2,6 @@ import { useState } from "react";
 import { ReactComponent as Check1 } from "assets/icons/pricing-check-1.svg";
 import { ReactComponent as Check2 } from "assets/icons/pricing-check-2.svg";
 import Button from "components/Inputs/Button";
-import Spinner from "components/Spinner";
 import { useNavigate, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { fadeIn } from "variants.js";
@@ -12,6 +11,37 @@ import { PlanIcon } from "components/PlansAndPricing/PlanIcon";
 import PlanFeaturesModal from "components/PlansAndPricing/PlanFeaturesModal";
 
 const PREVIEW_COUNT = 5;
+const SKELETON_CARDS = 4;
+
+// Placeholder cards that mirror the real plan card layout while plans load.
+function PlanCardSkeleton() {
+  const bar = "bg-[#E9EAE8] rounded-full";
+  return (
+    <div
+      aria-hidden="true"
+      className="rounded-2xl shadow-sm p-[25px] flex flex-col h-full bg-[#F9F9F8] animate-pulse"
+    >
+      <div className="border-b-[0.5px] border-b-[#DFE2E2] pb-[20px] mb-[10px]">
+        <div className="flex items-center gap-2">
+          <div className="h-6 w-6 rounded-full bg-[#E9EAE8]" />
+          <div className={`h-4 w-24 ${bar}`} />
+        </div>
+        <div className={`mt-4 h-9 w-36 ${bar}`} />
+        <div className={`mt-3 h-3.5 w-[80%] ${bar}`} />
+        <div className={`mt-2 h-3.5 w-[55%] ${bar}`} />
+      </div>
+      <ul className="mt-6 space-y-5 flex-grow">
+        {[72, 88, 64, 80, 58].map((w, i) => (
+          <li key={i} className="flex items-center gap-4">
+            <div className="h-5 w-5 shrink-0 rounded-full bg-[#E9EAE8]" />
+            <div className={`h-3.5 ${bar}`} style={{ width: `${w}%` }} />
+          </li>
+        ))}
+      </ul>
+      <div className="mt-[40px] h-[40px] w-full rounded-full bg-[#F1DCC4]" />
+    </div>
+  );
+}
 
 export default function PricingPlans({ selectPlan }) {
   const navigate = useNavigate();
@@ -20,10 +50,19 @@ export default function PricingPlans({ selectPlan }) {
   const [modalPlan, setModalPlan] = useState(null);
   const { plans, loading, error } = usePricing();
 
+  const wrapperClass = `bg-white px-4 sm:px-6 lg:px-8 ${
+    isRequestPage ? "py-[30px]" : "py-16"
+  }`;
+
   if (loading) {
     return (
-      <div className="bg-white py-16 flex justify-center">
-        <Spinner />
+      <div className={wrapperClass} role="status" aria-live="polite">
+        <span className="sr-only">Loading plans…</span>
+        <div className="max-w-7xl mx-auto grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: SKELETON_CARDS }).map((_, i) => (
+            <PlanCardSkeleton key={i} />
+          ))}
+        </div>
       </div>
     );
   }
@@ -39,11 +78,7 @@ export default function PricingPlans({ selectPlan }) {
   }
 
   return (
-    <div
-      className={`bg-white px-4 sm:px-6 lg:px-8 ${
-        isRequestPage ? "py-[30px] " : "py-16 "
-      }}`}
-    >
+    <div className={wrapperClass}>
       <div className="max-w-7xl mx-auto grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {plans.map((plan, idx) => (
           <motion.div
