@@ -19,7 +19,9 @@ careRequestsRouter.post("/", async (req, res) => {
   if (!selectedPlan) {
     return res.status(400).json({ error: `Unknown plan: ${plan}` });
   }
-  const expectedAmount = selectedPlan.priceKobo;
+  // The plan is priced per person: one charge per beneficiary.
+  const people = isForSelf ? 1 : beneficiaryInfo.length;
+  const expectedAmount = selectedPlan.priceKobo * people;
 
   let verifiedPayment;
   try {

@@ -53,6 +53,13 @@ const Review = () => {
   // Find selected plan details
   const selectedPlan = plans?.find((plan) => plan.name === fromStore?.plan);
 
+  // The plan is priced per person, so charge once per beneficiary.
+  const peopleCount =
+    fromStore?.requestFor === "For myself"
+      ? 1
+      : Math.max(fromStore?.beneficiaryInfo?.length || 0, 1);
+  const totalKobo = (selectedPlan?.priceKobo || 0) * peopleCount;
+
   // Get user email for payment
   const getUserEmail = () => {
     // Try to get from personalDetails or personalInfo
@@ -88,7 +95,7 @@ const Review = () => {
       return;
     }
 
-    const amount = selectedPlan?.priceKobo || 0;
+    const amount = totalKobo;
     const email = getUserEmail();
 
     if (!email) {
@@ -334,7 +341,26 @@ const Review = () => {
               </div>
               <ProfileInfo data={fromStore} />
 
-              <div className="mt-[5rem] w-full flex space-x-4 mb-[2rem]">
+              {selectedPlan && (
+                <div className="mt-[3rem] rounded-2xl bg-[#F9F9F8] p-6 flex justify-between items-center gap-4">
+                  <div>
+                    <p className="text-[14px] font-publica_sans_l text-[#000000B2]">
+                      Total to pay
+                    </p>
+                    {peopleCount > 1 && (
+                      <p className="mt-1 text-[14px] font-publica_sans_l text-[#000000B2]">
+                        {formatNaira(selectedPlan.priceKobo)} × {peopleCount}{" "}
+                        beneficiaries
+                      </p>
+                    )}
+                  </div>
+                  <p className="text-[24px] font-publica_sans_m text-black whitespace-nowrap">
+                    {formatNaira(totalKobo)}
+                  </p>
+                </div>
+              )}
+
+              <div className="mt-[2rem] w-full flex space-x-4 mb-[2rem]">
                 <div>
                   <Button
                     name={"Back"}
